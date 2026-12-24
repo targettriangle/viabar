@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct ViaBarApp: App {
     @StateObject private var hub = DeviceHub()
+    @NSApplicationDelegateAdaptor private var delegate: AppDelegate
 
     init() {
         CommandLineTool.runIfRequested()
@@ -14,7 +15,7 @@ struct ViaBarApp: App {
             MenuBarContent()
                 .environmentObject(hub)
         } label: {
-            Image(systemName: hub.anyConnected ? "keyboard.fill" : "keyboard")
+            MenuBarIcon(connected: hub.anyConnected)
         }
         .menuBarExtraStyle(.menu)
 
@@ -30,6 +31,31 @@ struct ViaBarApp: App {
                 Button("About ViaBar") { AppInfo.showAbout() }
             }
         }
+    }
+}
+
+/// Opening ViaBar again (from Applications or Spotlight) while it runs shows the window.
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    static let reopened = Notification.Name("ViaBarReopened")
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        NotificationCenter.default.post(name: Self.reopened, object: nil)
+        return true
+    }
+}
+
+/// The menu bar icon. It is always on screen, so it also opens the window on request.
+private struct MenuBarIcon: View {
+    let connected: Bool
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Image(systemName: connected ? "keyboard.fill" : "keyboard")
+            .accessibilityLabel("ViaBar")
+            .onReceive(NotificationCenter.default.publisher(for: AppDelegate.reopened)) { _ in
+                openWindow(id: MainWindow.id)
+                NSApp.activate(ignoringOtherApps: true)
+            }
     }
 }
 
