@@ -55,7 +55,9 @@ FAILED=0
 for PID in "${PIDS[@]}"; do wait "$PID" || FAILED=1; done
 if [ "$FAILED" = 1 ]; then tail -n 40 "$WORK"/build-*.log >&2; exit 1; fi
 for ARCH in arm64 x86_64; do
-    cp ".build/release-$ARCH/$ARCH-apple-macosx/release/ViaBar" "$WORK/ViaBar-$ARCH"
+    # The folder's name depends on the Swift version, so ask.
+    BIN=$(swift build -c release --triple "$ARCH-apple-macosx15.0" --scratch-path ".build/release-$ARCH" --show-bin-path)
+    cp "$BIN/ViaBar" "$WORK/ViaBar-$ARCH"
 done
 lipo -create "$WORK/ViaBar-arm64" "$WORK/ViaBar-x86_64" -output "$WORK/ViaBar"
 strip -Sx "$WORK/ViaBar"   # drops debug paths of the machine that built it
