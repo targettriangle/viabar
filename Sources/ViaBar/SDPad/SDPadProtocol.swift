@@ -354,8 +354,8 @@ enum SDPadError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .disconnected: return "The pad was disconnected."
-        case .timeout(let cmd): return String(format: "The pad did not answer command 0x%02X.", cmd)
-        case .writeFailed(let kr): return String(format: "Sending to the pad failed (0x%08X).", kr)
+        case .timeout: return "The pad didn't answer. Unplug it and plug it in again."
+        case .writeFailed(let kr): return String(format: "Couldn't send to the pad (error 0x%08X).", kr)
         case .badReply(let why): return "Unexpected reply from the pad: \(why)."
         }
     }

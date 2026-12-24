@@ -60,20 +60,38 @@ final class DeviceHub: ObservableObject {
         AppConfig.load().save()
         loadDefinitions()
         observe("actions", ActionLibrary.shared.objectWillChange)
+        // Input Monitoring is switched on in System Settings; look again on the way back.
+        subscriptions["activation"] = NotificationCenter.default
+            .publisher(for: NSApplication.didBecomeActiveNotification)
+            .sink { [weak self] _ in MainActor.assumeIsolated { self?.objectWillChange.send() } }
         watcher = FolderWatcher(url: ConfigPaths.root) { [weak self] in
             self?.reloadFromDisk()
         }
         KeyLights.shared.pads = { [weak self] in self?.pads ?? [] }
         discovery.onAdded = { [weak self] connection in self?.padAdded(connection) }
         discovery.onRemoved = { [weak self] connection in self?.padRemoved(connection) }
+        #if SAMPLE_DATA
+        SampleData.start(self, addPad: padAdded)
+        #else
         discovery.start()
+        #endif
     }
 
     /// Connected devices first, keeping a stable order otherwise.
     var devices: [AnyDevice] {
-        let all = keyboards.map(AnyDevice.via) + pads.map(AnyDevice.pad)
+        let all = keyboards.filter(isShown).map(AnyDevice.via) + pads.map(AnyDevice.pad)
         return all.filter(\.isConnected) + all.filter { !$0.isConnected }
     }
+
+    /// The built-in definition is always loaded, so its keyboard is only listed
+    /// once it has been plugged in (ViaBar then has a folder for it).
+    private func isShown(_ keyboard: VIADeviceModel) -> Bool {
+        keyboard.isPluggedIn || keyboard.definitionURL != Self.bundledDefinitionURL
+            || FileManager.default.fileExists(atPath: keyboard.folder.url.path)
+    }
+
+    /// Nothing works yet and macOS may be the reason.
+    var needsInputMonitoring: Bool { !anyConnected && !InputMonitoring.isAllowed }
 
     var anyConnected: Bool { devices.contains(where: \.isConnected) }
 
@@ -175,13 +193,14 @@ final class DeviceHub: ObservableObject {
         NSWorkspace.shared.activateFileViewerSelecting([url])
     }
 
-    /// Pick a VIA definition JSON, copy it into Application Support and add the keyboard.
+    /// Pick a VIA definition JSON, copy it into the config folder and add the keyboard.
     func importDefinition() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.json]
         panel.canChooseDirectories = false
         panel.canChooseFiles = true
-        panel.message = "Choose a VIA keyboard definition JSON"
+        panel.message = "Choose the VIA definition (a JSON file) for your keyboard."
+        panel.prompt = "Add"
         panel.title = "Add VIA Keyboard"
         openPanel = panel // keep it alive while shown
         NSApp.activate(ignoringOtherApps: true)
@@ -201,7 +220,10 @@ final class DeviceHub: ObservableObject {
                 self.selectedDeviceID = model.id
                 self.statusMessage = "Added \(model.deviceName)"
             } catch {
-                self.statusMessage = "Couldn't add definition: \(error.localizedDescription)"
+                let alert = NSAlert()
+                alert.messageText = "Couldn't add “\(source.lastPathComponent)”"
+                alert.informativeText = "It doesn't look like a VIA keyboard definition: \(JSONFile.describe(error))"
+                alert.runModal()
             }
         }
     }

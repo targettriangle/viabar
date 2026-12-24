@@ -13,6 +13,27 @@ VIA web app or the vendor's Windows software.
 > layouts come from the vendor's model list and haven't been checked on real
 > hardware.
 
+![The ViaBar window with a split keyboard's keymap](docs/screenshots/main-window.png)
+
+## Download and install
+
+1. Download `ViaBar-<version>.dmg` from the
+   [latest release](https://github.com/targettriangle/viabar/releases/latest).
+2. Open it and drag **ViaBar** onto **Applications**.
+3. Open ViaBar. Its window appears the first time; after that it lives in the
+   menu bar.
+4. Plug in your keyboard or pad with its USB cable.
+
+ViaBar needs macOS 15 or later and runs on Apple silicon and Intel.
+
+**Input Monitoring.** macOS may block access to a keyboard until you allow it in
+System Settings → Privacy & Security → Input Monitoring. ViaBar needs it to read
+and change the keyboard's settings, and doesn't record what you type. The window
+has a button that opens the right page. Reopen ViaBar afterwards.
+
+**Another VIA keyboard?** The Epomaker Split 70 is built in. For others, see
+[Adding a VIA keyboard](#adding-a-via-keyboard).
+
 ## Features
 
 **VIA keyboards**
@@ -52,24 +73,10 @@ VIA web app or the vendor's Windows software.
 - Settings are plain JSON files under `~/.config/viabar`. ViaBar watches
   them, so changes you make by hand show up straight away.
 
-## Requirements
-
-- macOS 15 or later, on Apple silicon or Intel.
-- Swift 6 toolchain. Full Xcode is preferred because the SwiftUI macro plugins
-  ship with it; `build.sh` uses it automatically when it's in `/Applications`.
-
-## Build and install
-
-```sh
-./build.sh              # builds build/ViaBar.app and installs it to ~/Applications
-./build.sh --no-install # build only
-```
-
-The app is signed ad hoc, so it runs locally without a developer certificate.
-If ViaBar is running, `build.sh` quits it and starts the new build.
-
-The first time ViaBar talks to a keyboard, macOS may ask for **Input
-Monitoring** permission (System Settings → Privacy & Security).
+| | |
+| --- | --- |
+| ![Key editor](docs/screenshots/key-editor.png) | ![Macro pad](docs/screenshots/macro-pad.png) |
+| ![Actions](docs/screenshots/actions.png) | ![Menu bar menu](docs/screenshots/menu-bar.png) |
 
 ### Command line
 
@@ -78,7 +85,7 @@ handy:
 
 ```sh
 #!/bin/sh
-exec "$HOME/Applications/ViaBar.app/Contents/MacOS/ViaBar" "$@"
+exec "/Applications/ViaBar.app/Contents/MacOS/ViaBar" "$@"
 ```
 
 ```
@@ -147,6 +154,36 @@ case "$1" in
   status) curl -s … | grep -q '"on"' && echo "@state on" || echo "@state off" ;;
 esac
 ```
+
+## Building from source
+
+You need a Swift 6 toolchain. Full Xcode is preferred because the SwiftUI macro
+plugins ship with it; the scripts use it automatically when it's in
+`/Applications`.
+
+```sh
+./build.sh              # builds build/ViaBar.app and installs it to ~/Applications
+./build.sh --no-install # build only
+```
+
+This build is signed ad hoc, which is enough for your own Mac. If ViaBar is
+running, `build.sh` quits it and starts the new build.
+
+### Making a release
+
+The version is written once, in `Info.plist` (set both version keys to the same
+number; the release script checks). Then:
+
+```sh
+scripts/release.sh      # universal app in dist/ViaBar-<version>.dmg
+```
+
+To sign and notarize it, set `VIABAR_SIGN_IDENTITY` and the notary settings
+described at the top of the script. Without them the app is signed ad hoc and
+macOS blocks it on other Macs, so don't publish that build.
+
+`scripts/screenshots.sh` retakes the pictures in `docs/screenshots` with made-up
+devices, and `scripts/make-icon.swift` redraws the app icon.
 
 ## How it works
 

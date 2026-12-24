@@ -12,14 +12,14 @@ enum VIAError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noRawCollection:
-            return "Keyboard found but no VIA raw HID collection (usage 0xFF60/0x61). The firmware may not expose a VIA config channel."
+            return "This keyboard's firmware doesn't support VIA."
         case .deviceLost:
-            return "Keyboard disconnected."
-        case .timeout(let cmd):
-            return "Keyboard did not respond to command 0x\(String(cmd, radix: 16)). If connected via a 2.4G dongle, try a wired (USB cable) connection — some boards only expose the config channel over cable."
+            return "The keyboard was disconnected."
+        case .timeout:
+            return "The keyboard didn't answer. If it's connected through a wireless dongle, use its USB cable. Otherwise unplug it and plug it in again."
         case .badResponse(let cmd, let resp):
             let hex = resp.prefix(8).map { String(format: "%02x", $0) }.joined(separator: " ")
-            return "Unexpected response to 0x\(String(cmd, radix: 16)): \(hex)"
+            return "The keyboard sent an unexpected answer (command 0x\(String(cmd, radix: 16)): \(hex))."
         }
     }
 }

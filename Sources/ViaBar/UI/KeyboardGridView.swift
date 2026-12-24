@@ -66,7 +66,8 @@ struct KeyCap: View {
             }
             Text(shortLabel(label))
                 .font(.system(size: unit * (label.count > 5 ? 0.2 : (label.count > 2 ? 0.25 : 0.32)), weight: .medium))
-                .lineLimit(1)
+                .lineLimit(label.contains(" ") ? 2 : 1)
+                .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.6)
         }
         .padding(.horizontal, 2)
@@ -76,7 +77,7 @@ struct KeyCap: View {
                 .fill(baseColor)
                 .overlay(
                     RoundedRectangle(cornerRadius: unit * 0.12)
-                        .strokeBorder(isSelected ? Color.accentColor : Color.black.opacity(0.25),
+                        .strokeBorder(isSelected ? Color.accentColor : Color.primary.opacity(0.25),
                                       lineWidth: isSelected ? 2.5 : 0.5)
                 )
         )
@@ -90,11 +91,13 @@ struct KeyCap: View {
     }
 
     private func abbreviate(_ s: String) -> String {
-        s.count > 4 ? String(s.prefix(4)) : s
+        // VIA marks rotary encoders "e0", "e1", …
+        if s.first == "e", Int(s.dropFirst()) != nil { return "Knob" }
+        return s.count > 4 ? String(s.prefix(4)) : s
     }
 
     private func shortLabel(_ label: String) -> String {
-        if label.count > 12 { return String(label.prefix(11)) + "…" }
+        if label.count > 20 { return String(label.prefix(19)) + "…" }
         return label
     }
 }

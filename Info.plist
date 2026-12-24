@@ -7,15 +7,19 @@
     <key>CFBundleDisplayName</key>
     <string>ViaBar</string>
     <key>CFBundleIdentifier</key>
-    <string>local.viabar.app</string>
+    <string>com.targettriangle.viabar</string>
     <key>CFBundleVersion</key>
-    <string>0.1.0</string>
+    <string>1.0.0</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.1.0</string>
+    <string>1.0.0</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleExecutable</key>
     <string>ViaBar</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.utilities</string>
     <key>LSMinimumSystemVersion</key>
     <string>15.0</string>
     <key>LSUIElement</key>
@@ -23,6 +27,6 @@
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSHumanReadableCopyright</key>
-    <string>Local build. VIA protocol is open; keyboard definitions belong to their authors.</string>
+    <string>Open source under the MIT license. Keyboard definitions belong to their authors.</string>
 </dict>
 </plist>

@@ -335,7 +335,7 @@ private struct ActionEditor: View {
                         ? keyboard.keycodeLabel(keyboard.layers[source][index]) : "key \(index / cols),\(index % cols)"
                     let combo = keyboard.fnSourceLayer(of: layer) != nil
                         ? "\(keyboard.fnKeyLabel(opening: layer, from: source)) + \(base)"
-                        : "\(base) (\(keyboard.layerName(layer)) layer)"
+                        : "\(keyboard.layerName(layer)) layer"  // the key itself is labelled with the action
                     uses.append("\(keyboard.deviceName): \(combo)")
                 }
             }

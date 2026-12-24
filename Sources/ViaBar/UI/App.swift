@@ -24,7 +24,12 @@ struct ViaBarApp: App {
                 .environmentObject(hub)
         }
         .defaultSize(width: 1200, height: 860)
-        .defaultLaunchBehavior(.suppressed)
+        .defaultLaunchBehavior(AppInfo.isFirstRun ? .presented : .suppressed)
+        .commands {
+            CommandGroup(replacing: .appInfo) {
+                Button("About ViaBar") { AppInfo.showAbout() }
+            }
+        }
     }
 }
 
@@ -49,7 +54,7 @@ enum CommandLineTool {
             exit(0)
         case "state" where args.count == 3:
             let running = NSRunningApplication.runningApplications(
-                withBundleIdentifier: Bundle.main.bundleIdentifier ?? "local.viabar.app")
+                withBundleIdentifier: Bundle.main.bundleIdentifier ?? "com.targettriangle.viabar")
                 .contains { $0.processIdentifier != ProcessInfo.processInfo.processIdentifier }
             if !running { FileHandle.standardError.write(Data("viabar: ViaBar isn't running\n".utf8)) }
             DistributedNotificationCenter.default().postNotificationName(

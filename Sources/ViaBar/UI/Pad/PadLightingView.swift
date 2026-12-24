@@ -128,6 +128,7 @@ struct PadProfilesView: View {
                 Text("Profiles live on the pad itself, so they keep working on any computer. Each has its own key assignments. Names are stored on this Mac only. The pad blinks once per profile number when you switch.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             Section {
@@ -154,6 +155,7 @@ struct PadProfilesView: View {
                 Text("A backup holds all \(pad.profileCount) profiles, their names, the lighting and the key colours. Restoring writes back only what differs. The pad's macro table isn't included.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .formStyle(.grouped)

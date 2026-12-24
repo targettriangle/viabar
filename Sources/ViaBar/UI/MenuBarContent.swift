@@ -8,7 +8,10 @@ struct MenuBarContent: View {
 
     var body: some View {
         if hub.devices.isEmpty {
-            Text("No keyboards found")
+            Text("No keyboard connected")
+        }
+        if hub.needsInputMonitoring {
+            Button("Allow Input Monitoring…") { InputMonitoring.openSettings() }
         }
 
         ForEach(hub.devices) { device in
@@ -52,8 +55,10 @@ struct MenuBarContent: View {
 
         Toggle("Open at Login", isOn: Binding(
             get: { LoginItem.isEnabled },
-            set: { LoginItem.set($0) }
+            set: { LoginItem.setFromUI($0) }
         ))
+
+        Button("About ViaBar") { AppInfo.showAbout() }
 
         Button("Quit ViaBar") {
             NSApp.terminate(nil)
@@ -111,7 +116,7 @@ private struct VIADeviceMenu: View {
                     }
                 }
             } else {
-                Text("Plug in the keyboard to configure it")
+                Text("Plug it in with its USB cable")
             }
 
             Divider()

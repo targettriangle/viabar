@@ -262,6 +262,7 @@ final class ActionLibrary: ObservableObject {
             process.arguments = args
         }
 
+        let shortcutOutputFile = outputFile
         process.environment = Self.environment
         process.currentDirectoryURL = URL(fileURLWithPath: NSHomeDirectory())
 
@@ -301,7 +302,7 @@ final class ActionLibrary: ObservableObject {
                 stdout.fileHandleForReading.readabilityHandler = nil
                 stderr.fileHandleForReading.readabilityHandler = nil
                 self?.finished(id, process: finished, status: reason == .uncaughtSignal ? -1 : status,
-                               remaining: rest, outputFile: outputFile, hud: hud, name: action.name)
+                               remaining: rest, outputFile: shortcutOutputFile, hud: hud, name: action.name)
             }
         }
 

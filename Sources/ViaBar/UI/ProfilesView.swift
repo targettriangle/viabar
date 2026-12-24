@@ -30,7 +30,7 @@ struct ProfilesView: View {
                 ContentUnavailableView(
                     "No profiles yet",
                     systemImage: "square.stack.3d.up",
-                    description: Text("Set up the keymap and lighting, then save it as your first profile.")
+                    description: Text("Set up the keymap and lighting, then choose Save Current as New to keep them as a profile.")
                 )
             } else {
                 List {

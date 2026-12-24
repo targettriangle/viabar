@@ -13,12 +13,7 @@ echo "==> Building (release)…"
 swift build -c release
 
 APP="build/ViaBar.app"
-rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-
-cp .build/release/ViaBar "$APP/Contents/MacOS/ViaBar"
-cp Info.plist "$APP/Contents/Info.plist"
-cp Resources/Epomaker_Split70.json "$APP/Contents/Resources/"
+scripts/bundle.sh .build/release/ViaBar "$APP"
 
 # Ad-hoc signature so macOS runs it without Gatekeeper complaints.
 codesign --force --sign - "$APP" 2>/dev/null || true

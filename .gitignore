@@ -1,6 +1,7 @@
 # SwiftPM / build output
 .build/
 build/
+dist/
 *.xcodeproj/
 .swiftpm/
 DerivedData/

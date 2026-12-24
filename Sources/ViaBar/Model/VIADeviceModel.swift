@@ -82,6 +82,14 @@ final class VIADeviceModel: ObservableObject {
         return false
     }
 
+    /// The keyboard is on USB, even if it can't be configured.
+    var isPluggedIn: Bool {
+        switch connectionState {
+        case .connecting, .connected, .failed: return true
+        case .disconnected, .searching: return false
+        }
+    }
+
     var deviceName: String {
         if case .connected(_, _, let name) = connectionState { return name }
         return definition?.name ?? "Keyboard"
@@ -93,6 +101,9 @@ final class VIADeviceModel: ObservableObject {
     // MARK: - Connection
 
     func start() {
+        #if SAMPLE_DATA
+        return loadSampleData()
+        #endif
         guard keyboard == nil, let def = definition else { return }
         let kb = VIAKeyboard(vendorID: def.vendorID, productID: def.productID)
         kb.onStateChange = { [weak self] state in
@@ -394,10 +405,21 @@ final class VIADeviceModel: ObservableObject {
             do {
                 try await api.setCustomMenuValue(channel: channel, command: command, values: bytes)
             } catch {
-                statusMessage = "Lighting error: \(error.localizedDescription)"
+                statusMessage = "Couldn't change the lighting: \(error.localizedDescription)"
             }
         }
     }
+
+    #if SAMPLE_DATA
+    private func loadSampleData() {
+        guard SampleData.hasDevices else { return }
+        protocolVersion = 12
+        layers = SampleData.layers
+        layerCount = layers.count
+        lightingValues = SampleData.lighting
+        connectionState = .connected(vendorID: vendorID, productID: productID, name: deviceName)
+    }
+    #endif
 
     // MARK: - Misc actions
 

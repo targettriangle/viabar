@@ -11,6 +11,11 @@ struct MainWindowView: View {
                 set: { hub.selectedDeviceID = $0 }
             )) {
                 Section("Devices") {
+                    if hub.devices.isEmpty {
+                        Text("None connected")
+                            .foregroundStyle(.secondary)
+                            .selectionDisabled()
+                    }
                     ForEach(hub.devices) { device in
                         DeviceRow(device: device)
                             .tag(device.id)
@@ -22,7 +27,7 @@ struct MainWindowView: View {
                         .tag(MainWindow.actionsID)
                 }
             }
-            .navigationSplitViewColumnWidth(min: 200, ideal: 230)
+            .navigationSplitViewColumnWidth(min: 245, ideal: 260)
             .safeAreaInset(edge: .bottom) {
                 VStack(alignment: .leading, spacing: 4) {
                     if !hub.statusMessage.isEmpty {
@@ -37,6 +42,10 @@ struct MainWindowView: View {
                     }
                     .buttonStyle(.borderless)
                     .help("Import a VIA definition JSON for another keyboard")
+                    Text("ViaBar \(AppInfo.version)")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                        .padding(.top, 4)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(10)
@@ -45,6 +54,14 @@ struct MainWindowView: View {
             VStack(spacing: 0) {
             if !hub.fileWarnings.isEmpty {
                 FileWarningsBanner(warnings: hub.fileWarnings)
+            }
+            if hub.needsInputMonitoring, hub.selectedDevice != nil, hub.selectedDeviceID != MainWindow.actionsID {
+                Banner(symbol: "lock.shield.fill") {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Allow Input Monitoring").font(.headline)
+                        InputMonitoringHelp()
+                    }
+                }
             }
             Group {
                 if hub.selectedDeviceID == MainWindow.actionsID {
@@ -59,13 +76,11 @@ struct MainWindowView: View {
                     PadDeviceView(pad: pad)
                         .id(pad.id)
                 case nil:
-                    ContentUnavailableView("No devices",
-                                           systemImage: "keyboard",
-                                           description: Text("Plug in a keyboard or add a VIA definition."))
+                    GettingStartedView()
                 }
                 }
             }
-            .frame(minWidth: 780, minHeight: 540)
+            .frame(minWidth: 780, minHeight: 620)
             }
         }
         .onAppear {
@@ -108,16 +123,31 @@ private struct FileWarningsBanner: View {
     let warnings: [String]
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
-            VStack(alignment: .leading, spacing: 2) {
-                ForEach(warnings, id: \.self) { Text($0) }
+        Banner(symbol: "exclamationmark.triangle.fill") {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(warnings, id: \.self) { Text($0) }
+                }
+                .textSelection(.enabled)
+                Spacer()
+                Button("Show Folder") { hub.revealConfigFolder() }
             }
-            .font(.callout)
-            .textSelection(.enabled)
-            Spacer()
-            Button("Show Folder") { hub.revealConfigFolder() }
+        }
+    }
+}
+
+/// An orange strip across the top of the window for something that needs attention.
+private struct Banner<Content: View>: View {
+    let symbol: String
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: symbol)
+                .foregroundStyle(.orange)
+            content
+                .font(.callout)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(10)
         .background(Color.orange.opacity(0.12))

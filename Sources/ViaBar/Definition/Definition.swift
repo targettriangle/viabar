@@ -71,7 +71,7 @@ struct KeyboardDefinition {
         let raw = try JSONDecoder().decode(RawDefinition.self, from: data)
         guard let vendorID = raw.vendorId?.parsedInt,
               let productID = raw.productId?.parsedInt else {
-            throw NSError(domain: "ViaBar", code: 1, userInfo: [NSLocalizedDescriptionKey: "Definition missing vendorId/productId"])
+            throw NSError(domain: "ViaBar", code: 1, userInfo: [NSLocalizedDescriptionKey: "the file has no vendorId and productId."])
         }
         let menus: [MenuSection]
         if let rawMenus = raw.menus?.arrayValue {
@@ -81,7 +81,7 @@ struct KeyboardDefinition {
         }
         let layout = try KLEParser.parse(keymap: raw.layouts?.keymap ?? .array([]))
         return KeyboardDefinition(
-            name: raw.name ?? "Unknown",
+            name: raw.name?.replacingOccurrences(of: "_", with: " ") ?? "VIA Keyboard",
             vendorID: vendorID,
             productID: productID,
             keycodeModules: raw.keycodes?.arrayValue?.compactMap(\.stringValue) ?? [],

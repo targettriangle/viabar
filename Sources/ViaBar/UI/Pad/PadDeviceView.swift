@@ -100,7 +100,7 @@ struct PadKeysView: View {
                 }
 
                 if !pad.spec.verified {
-                    Text("Key and knob positions for this model come from the vendor's model list and may not match your pad exactly. Press a key on the pad and check which one lights up its action here.")
+                    Text("Key and knob positions for this model come from the vendor's model list and may not match your pad exactly. If a key does the wrong thing, try its neighbour here.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: 560, alignment: .leading)
@@ -193,7 +193,7 @@ private struct SlotButton: View {
                     .fill(Color(nsColor: .controlColor))
                     .overlay(
                         RoundedRectangle(cornerRadius: 7)
-                            .strokeBorder(isSelected ? Color.accentColor : Color.black.opacity(0.2),
+                            .strokeBorder(isSelected ? Color.accentColor : Color.primary.opacity(0.2),
                                           lineWidth: isSelected ? 2.5 : 0.5)
                     )
             )

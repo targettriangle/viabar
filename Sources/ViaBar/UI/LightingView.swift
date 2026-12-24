@@ -4,19 +4,25 @@ struct LightingView: View {
     @EnvironmentObject var store: VIADeviceModel
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                if !store.isConnected {
-                    Text(store.isConnected ? "" : "Connect the keyboard to control lighting.")
+        if !store.isConnected {
+            KeyboardNotConnectedView()
+        } else if store.lightingLeaves.isEmpty {
+            ContentUnavailableView("No lighting controls", systemImage: "lightbulb.slash",
+                                   description: Text("This keyboard's VIA definition doesn't describe its lighting."))
+        } else {
+            Form {
+                Section {
+                    ForEach(Array(store.visibleLightingLeaves().enumerated()), id: \.offset) { _, leaf in
+                        LightingControl(leaf: leaf)
+                    }
+                } footer: {
+                    Text("ViaBar remembers these settings and restores them if the keyboard restarts.")
+                        .font(.caption)
                         .foregroundStyle(.secondary)
-                        .padding()
-                }
-                ForEach(Array(store.visibleLightingLeaves().enumerated()), id: \.offset) { _, leaf in
-                    LightingControl(leaf: leaf)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .padding()
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .formStyle(.grouped)
         }
     }
 }
@@ -28,11 +34,8 @@ struct LightingControl: View {
     var body: some View {
         switch leaf.kind {
         case .leaf(let label, let type, let id, _, _, let range, let dropdown, _):
-            HStack {
-                Text(label)
-                    .frame(width: 130, alignment: .leading)
+            LabeledContent(label) {
                 control(type: type, id: id, range: range, dropdown: dropdown)
-                Spacer()
             }
         case .group:
             EmptyView()
@@ -60,7 +63,7 @@ struct LightingControl: View {
                     .frame(width: 220)
                     Text("\(value)")
                         .font(.system(.caption, design: .monospaced))
-                        .frame(width: 32)
+                        .frame(width: 32, alignment: .trailing)
                 }
             }
         case "dropdown":
@@ -77,7 +80,7 @@ struct LightingControl: View {
                     }
                 }
                 .labelsHidden()
-                .frame(width: 220)
+                .fixedSize()
             }
         case "color", "palette":
             if let id {
@@ -92,7 +95,7 @@ struct LightingControl: View {
                         ns.getHue(&h, saturation: &s, brightness: &b, alpha: &a)
                         store.setLightingValue(leaf, bytes: [UInt8(round(h * 255)), UInt8(round(s * 255))])
                     }
-                ))
+                ), supportsOpacity: false)
                 .labelsHidden()
             }
         default:

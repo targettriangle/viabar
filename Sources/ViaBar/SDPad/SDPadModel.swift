@@ -64,6 +64,13 @@ final class SDPadModel: ObservableObject {
     // MARK: - Loading
 
     func load() async {
+        #if SAMPLE_DATA
+        info = SampleData.padInfo
+        entries = SampleData.padEntries
+        light = SampleData.padLight
+        keyColours = SampleData.padColours
+        return
+        #endif
         isLoading = true
         defer { isLoading = false }
         do {
@@ -178,7 +185,7 @@ final class SDPadModel: ObservableObject {
         let knob = (slot - SDPadSpec.firstKnobSlot) / 3
         let part = SDPadKnobPart(rawValue: (slot - SDPadSpec.firstKnobSlot) % 3) ?? .press
         let knobName = spec.knobs > 1 ? "Knob \(knob + 1)" : "Knob"
-        return "\(knobName) — \(part.label.lowercased())"
+        return "\(knobName): \(part.label.lowercased())"
     }
 
     // MARK: - Lighting
@@ -196,7 +203,7 @@ final class SDPadModel: ObservableObject {
             do {
                 _ = try await self.connection.request(light.requestPayload)
             } catch {
-                self.statusMessage = "Lighting error: \(error.localizedDescription)"
+                self.statusMessage = "Couldn't change the lighting: \(error.localizedDescription)"
             }
         }
     }
@@ -216,7 +223,7 @@ final class SDPadModel: ObservableObject {
             do {
                 try await self.writeKeyColour(c, at: index)
             } catch {
-                self.statusMessage = "Colour error: \(error.localizedDescription)"
+                self.statusMessage = "Couldn't change the key colour: \(error.localizedDescription)"
             }
         }
     }

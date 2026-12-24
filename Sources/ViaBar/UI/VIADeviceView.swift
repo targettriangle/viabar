@@ -63,9 +63,9 @@ struct VIADeviceView: View {
     private var statusIcon: String {
         switch store.connectionState {
         case .connected: return "checkmark.circle.fill"
-        case .connecting, .searching: return "magnifyingglass.circle"
+        case .connecting: return "magnifyingglass.circle"
         case .failed: return "exclamationmark.triangle.fill"
-        case .disconnected: return "circle"
+        case .searching, .disconnected: return "circle"
         }
     }
 
@@ -83,9 +83,8 @@ struct VIADeviceView: View {
         switch store.connectionState {
         case .connected: return "Connected"
         case .connecting: return "Connecting…"
-        case .searching: return "Searching for keyboard…"
+        case .searching, .disconnected: return "Not connected"
         case .failed: return "Connection problem"
-        case .disconnected: return "Stopped"
         }
     }
 }

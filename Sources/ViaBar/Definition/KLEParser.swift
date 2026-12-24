@@ -27,7 +27,7 @@ struct ParsedLayout {
 enum KLEParser {
     static func parse(keymap: JSONValue) throws -> ParsedLayout {
         guard let rows = keymap.arrayValue else {
-            throw NSError(domain: "ViaBar", code: 2, userInfo: [NSLocalizedDescriptionKey: "layouts.keymap missing or malformed"])
+            throw NSError(domain: "ViaBar", code: 2, userInfo: [NSLocalizedDescriptionKey: "the file has no key layout."])
         }
 
         struct State {

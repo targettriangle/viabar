@@ -36,9 +36,9 @@ struct KeyEditorView: View {
                         .textFieldStyle(.roundedBorder)
                         .frame(width: 90)
                         .onSubmit { applyHex() }
-                        .help("Enter a raw keycode value")
+                        .help("Set a keycode by its number, such as 0x7700")
                     Button("Set") { applyHex() }
-                        .disabled(customHex.isEmpty)
+                        .disabled(hexValue == nil)
                 }
                 .controlSize(.large)
 
@@ -67,7 +67,7 @@ struct KeyEditorView: View {
                 Text("\(store.layerName(layer)) layer key")
                     .font(.title3.weight(.semibold))
             }
-            Text("→").foregroundStyle(.secondary)
+            Image(systemName: "arrow.right").foregroundStyle(.secondary)
             Text(currentValue == 1 ? "Same as \(store.layerName(store.fnSourceLayer(of: layer) ?? 0)) layer"
                  : (label.isEmpty ? "Nothing" : label))
                 .font(.title3)
@@ -109,7 +109,7 @@ struct KeyEditorView: View {
                                 Capsule().fill(category == cat ? Color.accentColor.opacity(0.25)
                                                                 : Color(nsColor: .controlColor))
                             )
-                            .overlay(Capsule().strokeBorder(Color.black.opacity(0.15), lineWidth: 0.5))
+                            .overlay(Capsule().strokeBorder(Color.primary.opacity(0.15), lineWidth: 0.5))
                     }
                     .buttonStyle(.plain)
                 }
@@ -118,10 +118,14 @@ struct KeyEditorView: View {
         }
     }
 
-    private func applyHex() {
+    private var hexValue: UInt16? {
         var text = customHex.trimmingCharacters(in: .whitespaces)
         if text.lowercased().hasPrefix("0x") { text = String(text.dropFirst(2)) }
-        if let value = UInt16(text, radix: 16), let key = selectedKey {
+        return UInt16(text, radix: 16)
+    }
+
+    private func applyHex() {
+        if let value = hexValue, let key = selectedKey {
             store.setKey(row: key.row, col: key.col, value: value)
             customHex = ""
         }
@@ -227,7 +231,7 @@ struct KeyCodeGrid: View {
                             )
                             .overlay(
                                 RoundedRectangle(cornerRadius: 7)
-                                    .strokeBorder(isCurrent ? Color.accentColor : Color.black.opacity(0.2),
+                                    .strokeBorder(isCurrent ? Color.accentColor : Color.primary.opacity(0.2),
                                                   lineWidth: isCurrent ? 2 : 0.5)
                             )
                             .contentShape(Rectangle())
@@ -245,6 +249,6 @@ struct KeyCodeGrid: View {
                     .padding()
             }
         }
-        .frame(minHeight: 200, maxHeight: .infinity)
+        .frame(minHeight: 100, maxHeight: .infinity)
     }
 }

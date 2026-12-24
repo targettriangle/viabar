@@ -6,9 +6,7 @@ struct ConfigureView: View {
     var body: some View {
         VStack(spacing: 8) {
             if !store.isConnected {
-                Spacer()
-                notConnectedView
-                Spacer()
+                KeyboardNotConnectedView()
             } else {
                 layerPicker
                 KeyboardGridView(unit: keyUnit)
@@ -19,47 +17,32 @@ struct ConfigureView: View {
                         .foregroundStyle(.red)
                         .padding(.horizontal)
                 }
+                Divider()
                 if store.selectedKey != nil {
-                    Divider()
                     KeyEditorView()
+                } else {
+                    Text("Select a key to change what it does. Changes are saved to the keyboard straight away.")
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 12)
                 }
             }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { available = $0 }
     }
 
-    @State private var availableWidth: CGFloat = 800
+    @State private var available = CGSize(width: 800, height: 700)
 
-    /// 1u key size that fits the window width, between 40 and 72 points.
+    /// Height kept for the layer picker and the key editor.
+    private static let reservedHeight: CGFloat = 370
+
+    /// 1u key size that fits the window and leaves room for the key editor,
+    /// between 34 and 72 points.
     private var keyUnit: CGFloat {
-        let layoutWidth = store.definition?.layout.width ?? 15
-        let unit = (availableWidth - 40) / CGFloat(max(layoutWidth, 1))
-        return min(72, max(40, unit.rounded(.down)))
-    }
-
-    private var notConnectedView: some View {
-        VStack(spacing: 8) {
-            Image(systemName: "keyboard.badge.ellipsis")
-                .font(.system(size: 36))
-                .foregroundStyle(.secondary)
-            Text("No keyboard connected")
-                .font(.headline)
-            Text(connectionHint)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 400)
-        }
-        .padding()
-    }
-
-    private var connectionHint: String {
-        switch store.connectionState {
-        case .failed(let message):
-            return message
-        default:
-            return "Looking for \(store.definition?.name ?? "keyboard") (VID \(String(format: "0x%04X", store.vendorID)) / PID \(String(format: "0x%04X", store.productID))). Make sure it is plugged in via USB cable — 2.4G dongles do not always expose the configuration channel."
-        }
+        guard let layout = store.definition?.layout else { return 40 }
+        let unit = min((available.width - 40) / CGFloat(max(layout.width, 1)),
+                       (available.height - Self.reservedHeight) / CGFloat(max(layout.height, 1)))
+        return min(72, max(34, unit.rounded(.down)))
     }
 
     private var layerPicker: some View {
@@ -85,5 +68,21 @@ struct ConfigureView: View {
             }
         }
         .padding(.horizontal)
+        .padding(.top, 8)
+    }
+}
+
+/// Shown in place of a tab that needs the keyboard.
+struct KeyboardNotConnectedView: View {
+    @EnvironmentObject var store: VIADeviceModel
+
+    var body: some View {
+        if case .failed(let message) = store.connectionState {
+            ContentUnavailableView("Can't reach the keyboard", systemImage: "exclamationmark.triangle",
+                                   description: Text(message))
+        } else {
+            ContentUnavailableView("Keyboard not connected", systemImage: "cable.connector",
+                                   description: Text("Plug in the \(store.deviceName) with its USB cable. Most wireless dongles don't pass settings through."))
+        }
     }
 }
